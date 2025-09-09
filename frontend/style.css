@@ -1,0 +1,897 @@
+/* --- HCI-Focused Redesign --- */
+
+/* 1. Global Styles & Color Palette */
+:root {
+  --primary-color: #6A67EA;
+  /* New "Cooler" Indigo */
+  --primary-light: #F0F0FD;
+  --success-green: #34C759;
+  --warning-orange: #FF9500;
+  --danger-red: #FF3B30;
+  --background-color: #ffffff;
+  --card-background: #ffffff;
+  --text-primary: #2c3e50;
+  --text-secondary: #8a8a8a;
+  --border-color: #e0e0e0;
+  --font-family: 'Inter', sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  background-color: var(--background-color);
+  color: var(--text-primary);
+}
+
+.app-container {
+  display: flex;
+  justify-content: center;
+  padding: 50px 20px;
+}
+
+.task-manager {
+  width: 100%;
+  max-width: 700px;
+  background: var(--card-background);
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* 2. Header & Controls (using new color scheme) */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.add-btn {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.add-btn:hover {
+  background-color: #5250d1;
+  transform: translateY(-2px);
+}
+
+.progress-section {
+  margin-bottom: 25px;
+}
+
+#progress-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.progress-container {
+  width: 100%;
+  background-color: #e9ecef;
+  border-radius: 10px;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 8px;
+  background-color: var(--primary-color);
+  border-radius: 10px;
+  transition: width 0.4s ease-in-out;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.search-wrapper {
+  position: relative;
+}
+
+.search-wrapper .fa-search {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+}
+
+#search-input {
+  width: 100%;
+  padding: 12px 15px 12px 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  font-size: 15px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.filter-sort-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-btn,
+.sort-btn {
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  background-color: var(--background-color);
+  color: var(--text-secondary);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.filter-btn.active,
+.sort-btn.active {
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+}
+
+.sort-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* --- 3. REVERTED MAIN INTERFACE STYLES --- */
+#tasks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-left-width: 6px;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.task:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07);
+}
+
+.task-content {
+  flex-grow: 1;
+}
+
+.task-title {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.task-timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.task.completed {
+  opacity: 0.6;
+  background-color: #fdfdfd;
+}
+
+.task.completed .task-title {
+  text-decoration: line-through;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+}
+
+.task-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #b0b0b0;
+  padding: 5px;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.task-actions button:hover {
+  background-color: #f0f0f0;
+}
+
+.task-actions .edit-btn:hover {
+  color: var(--warning-orange);
+}
+
+.task-actions .complete-btn:hover {
+  color: var(--success-green);
+}
+
+.task-actions .delete-btn:hover {
+  color: var(--danger-red);
+}
+
+.task.completed .complete-btn {
+  color: var(--success-green);
+}
+
+/* Priority colors using the left border */
+.low {
+  border-left-color: var(--success-green);
+}
+
+.medium {
+  border-left-color: var(--warning-orange);
+}
+
+.high {
+  border-left-color: var(--danger-red);
+}
+
+.task .task-timer i {
+  color: var(--primary-color);
+}
+
+/* 4. Subtask Styles (for both main view and modal) */
+.task-progress-bar {
+  background-color: var(--primary-color);
+}
+
+.task-progress-container {
+  height: 6px;
+  background-color: #e9ecef;
+  border-radius: 3px;
+  margin: 12px 0 8px 0;
+}
+
+.subtask-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.subtask-item input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.subtask-item label {
+  flex-grow: 1;
+  cursor: pointer;
+}
+
+.subtask-item.completed label {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
+.subtask-form-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.subtask-form-section h4 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+}
+
+#subtasks-container-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.subtask-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subtask-input-group input {
+  flex-grow: 1;
+  margin: 0;
+}
+
+.remove-subtask-btn {
+  background: none;
+  border: none;
+  color: var(--danger-red);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.add-subtask-btn {
+  background: none;
+  border: 1px dashed var(--border-color);
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.add-subtask-btn:hover {
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* --- 5. NEW MODAL & DATE PICKER STYLES --- */
+.input-with-icon {
+  position: relative;
+}
+
+.input-with-icon input {
+  padding-right: 40px;
+  cursor: pointer;
+  background-color: #fff !important;
+}
+
+.input-with-icon i {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.flatpickr-calendar {
+  font-family: var(--font-family);
+  background: var(--card-background);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.flatpickr-day.today {
+  border-color: var(--primary-color);
+}
+
+.flatpickr-day.today:hover {
+  background: var(--primary-light);
+  color: var(--primary-color);
+}
+
+.numInputWrapper span.arrowUp:after {
+  border-bottom-color: var(--primary-color);
+}
+
+.numInputWrapper span.arrowDown:after {
+  border-top-color: var(--primary-color);
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card-background);
+  margin: 5% auto;
+  padding: 0;
+  border: none;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  max-height: 85vh;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 {
+  margin: 0;
+}
+
+.close-btn {
+  color: #aaa;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 20px 30px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: 20px 30px;
+  border-top: 1px solid var(--border-color);
+}
+
+.modal-body input,
+.modal-body textarea,
+.modal-body select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  font-family: var(--font-family);
+  font-size: 15px;
+}
+
+.modal-footer button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--primary-color);
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* --- AUTH PAGE STYLES --- */
+.auth-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: var(--background-color);
+}
+
+.auth-form {
+  background: var(--card-background);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-form h3 {
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.auth-form label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  box-sizing: border-box;
+}
+
+.auth-form button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--primary-color);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-form .error {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--danger-red);
+  background: #ffebee;
+  color: var(--danger-red);
+  border-radius: 10px;
+  text-align: center;
+  display: none;
+}
+
+.auth-form .auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  color: var(--text-secondary);
+}
+
+.auth-form .auth-switch a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* --- NEW NAVBAR STYLES --- */
+body {
+  padding-top: 70px;
+  /* Prevent content from hiding behind the fixed navbar */
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 32px;
+  height: 70px;
+  background-color: var(--card-background);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: none rgba(0, 0, 0, 0.05);
+  position: fixed;
+  /* Make it stick to the top */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.nav-center h1 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.nav-right {
+  position: relative;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.user-menu:hover {
+  background-color: var(--background-color);
+}
+
+.user-menu .avatar {
+  font-size: 24px;
+  color: var(--primary-color);
+}
+
+.user-menu #user-email-display {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.user-menu .fa-chevron-down {
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: transform 0.2s;
+}
+
+.user-menu.active .fa-chevron-down {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  display: none;
+  /* Hidden by default */
+  position: absolute;
+  top: 60px;
+  /* Position below the user menu */
+  right: 0;
+  background-color: var(--card-background);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  width: 200px;
+  z-index: 1001;
+}
+
+.user-menu.active .dropdown-menu {
+  display: block;
+  /* Show when active */
+}
+
+.logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--danger-red);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.logout-btn:hover {
+  background-color: #ffebee;
+}
+
+/* Move the old header styles to just be generic task-manager styles */
+.task-manager {
+  /* No longer needs padding at the top, body provides it */
+}
+
+/* --- NEW NAVBAR AND ADD TASK BAR STYLES --- */
+body {
+  padding-top: 70px;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 32px;
+  height: 70px;
+  background-color: var(--card-background);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.nav-left h1 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.nav-right {
+  position: relative;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.user-menu:hover {
+  background-color: var(--background-color);
+}
+
+.user-menu .avatar {
+  font-size: 24px;
+  color: var(--primary-color);
+}
+
+.user-menu #user-email-display {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.user-menu .fa-chevron-down {
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: transform 0.2s;
+}
+
+.user-menu.active .fa-chevron-down {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 60px;
+  right: 0;
+  background-color: var(--card-background);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+  width: 200px;
+  z-index: 1001;
+}
+
+.user-menu.active .dropdown-menu {
+  display: block;
+}
+
+.logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--danger-red);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.logout-btn:hover {
+  background-color: #ffebee;
+}
+
+/* New central "Add Task" bar styles */
+/* --- HIGHLIGHTED ADD TASK BAR STYLES --- */
+.add-task-bar {
+  display: flex;
+  align-items: center;
+  width: 40%;
+  padding: 14px;
+  background-color: #F0F0FD;
+  /* Light blue background from your theme */
+  border: 1px solid #d1d0f3;
+  /* A soft, complementary blue border */
+  border-radius: 12px;
+  margin-bottom: 25px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 0 auto;
+  ;
+}
+
+.add-task-bar:hover {
+  border-color: var(--primary-color);
+  background-color: #e5e5fa;
+  /* A slightly darker shade for hover */
+  box-shadow: 0 4px 12px rgba(106, 103, 234, 0.15);
+  /* Softer, colored shadow */
+  transform: translateY(-2px);
+}
+
+.add-task-bar i {
+  color: var(--primary-color);
+  /* Ensure icon is primary blue */
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.add-task-bar span {
+  font-size: 16px;
+  font-weight: 600;
+  /* Make text bolder to increase prominence */
+  color: var(--primary-color);
+  /* Change text to primary blue */
+}
+
+/* --- SIMPLIFIED HUMAN-READABLE TIMER STYLES --- */
+.task-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 50px;
+  /* Fully rounded corners for a "pill" shape */
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* Color coding for urgency */
+.task-timer.timer-expired,
+.task-timer.timer-urgent {
+  background-color: #ffebee;
+  /* Light red background */
+  color: #c62828;
+  /* Dark red text */
+}
+
+.task-timer.timer-soon {
+  background-color: #fff3e0;
+  /* Light orange background */
+  color: #e65100;
+  /* Dark orange text */
+}
+
+.task-timer.timer-normal {
+  background-color: #f5f5f5;
+  /* Light gray background */
+  color: #5f6368;
+  /* Dark gray text */
+}
+
+.badge {
+  margin-left: 5px;
+  display: inline-block;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  border-radius: 12px;
+  color: white;
+  text-transform: uppercase;
+}

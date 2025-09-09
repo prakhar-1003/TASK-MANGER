@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <form class="auth-form" id="login-form">
+            <h3>Log In</h3>
+            <label>Email Address:</label>
+            <input type="email" id="email" required>
+            <label>Password:</label>
+            <input type="password" id="password" required>
+            <!-- The button type MUST be "submit" -->
+            <button type="submit" id="login-button">Log In</button>
+            <div id="error" class="error"></div>
+            <p class="auth-switch">Don't have an account? <a href="/frontend/signup.html">Sign Up</a></p>
+        </form>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html>
